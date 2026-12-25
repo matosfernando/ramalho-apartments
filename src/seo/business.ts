@@ -14,7 +14,7 @@ export const BUSINESS = {
   name: 'Ramalho Apartments',
   url: `${SITE_URL}/`,
   telephone: '+351911031847',
-  email: 'ramalhoapartments@gmail.com',
+  email: 'hello@ramalhoapartments.com',
   whatsappNumber: '351911031847',
 
   address: {
