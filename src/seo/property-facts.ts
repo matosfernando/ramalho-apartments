@@ -31,14 +31,12 @@ export interface PropertyFacts {
   numberOfBedrooms: number;
   numberOfBathroomsTotal: number;
   maxOccupancy: number;
-  /** Nightly price floor in EUR, if the site publishes one. */
-  price?: number;
   /** Minimum stay in nights, if the site states one. */
   minimumNights?: number;
   /** Not yet open for bookings. */
   preOrder?: boolean;
-  /** ISO date the unit becomes bookable. Supplied by the owner. */
-  availabilityStarts?: string;
+  /** Local lodging licence, where issued. */
+  licence?: string;
 }
 
 export const PROPERTY_FACTS = {
@@ -52,7 +50,7 @@ export const PROPERTY_FACTS = {
     numberOfBeds: 3,
     numberOfBathroomsTotal: 2,
     maxOccupancy: 6,
-    price: 80,
+    licence: 'RRAL 2881',
     minimumNights: 2,
   },
   amorim: {
@@ -66,7 +64,6 @@ export const PROPERTY_FACTS = {
     numberOfBathroomsTotal: 1,
     maxOccupancy: 6,
     preOrder: true,
-    availabilityStarts: '2026-10-01',
   },
   duplex: {
     routeKey: 'duplex',
@@ -80,7 +77,6 @@ export const PROPERTY_FACTS = {
     numberOfBathroomsTotal: 2,
     maxOccupancy: 6,
     preOrder: true,
-    availabilityStarts: '2026-10-01',
   },
 } as const satisfies Record<string, PropertyFacts>;
 

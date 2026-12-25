@@ -25,7 +25,6 @@ interface Props {
   galleryImages?: ImageSrc[];
   amenities?: Amenity[];
   mapEmbedUrl?: string;
-  price?: string;
   priceNote?: string;
   propertyName?: string;
   waMessage?: string;
@@ -33,7 +32,6 @@ interface Props {
   notifyEmailSubject?: string;
   notifyEmailBody?: string;
   openingSoon?: boolean;
-  openingDate?: string;
   locale?: string;
   /** Which unit this is, for structured data. */
   slug: PropertySlug;
@@ -50,7 +48,6 @@ const {
   galleryImages = [],
   amenities = [],
   mapEmbedUrl,
-  price,
   priceNote,
   propertyName,
   waMessage,
@@ -58,7 +55,6 @@ const {
   notifyEmailSubject,
   notifyEmailBody,
   openingSoon = false,
-  openingDate,
   locale = 'en',
   slug,
   imageAlts = [],
@@ -227,7 +223,7 @@ const propertySchema = [
                   <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                   </svg>
-                  {t('property.coming_soon_label')} {openingDate}
+                  {t('property.coming_soon_label')}
                 </span>
                 <p class="coming-soon-headline">{t('property.coming_soon_headline')}</p>
                 <p class="coming-soon-sub">{t('property.coming_soon_sub')}</p>
@@ -275,11 +271,8 @@ const propertySchema = [
             </>
           ) : (
             <>
-              {price && (
-                <p style="font-size:1.1rem; font-weight:700; color:var(--clr-text); margin-bottom:0.25rem;">
-                  <span style="font-size:0.85rem; font-weight:400; color:var(--clr-text-2);">{t('property.from')} </span>{price} <span style="font-size:0.85rem; font-weight:400; color:var(--clr-text-2);">{t('property.per_night')}</span>
-                </p>
-              )}
+              <p style="font-size:1.05rem; font-weight:700; color:var(--clr-text); margin-bottom:0.25rem;">{t('property.check_rates')}</p>
+              {slug === 'ramalho' && <p style="font-size:0.8rem; color:var(--clr-text-2); margin-bottom:0.25rem;">{t('property.licence')} · {t('property.tourist_tax')}</p>}
               {priceNote && (
                 <p style="font-size:0.8rem; color:var(--clr-text-2); margin-bottom:1.25rem;">{priceNote}</p>
               )}

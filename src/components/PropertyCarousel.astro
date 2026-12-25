@@ -14,7 +14,7 @@ interface Property {
   ratingSource?: string;
   ratingUrl?:   string;
   ratingScale?: number;   // 10 = Booking.com scale, else star scale
-  openingDate?: string;   // "October 2026" — replaces rating row when set
+  openingSoon?: boolean; // Coming soon — replaces rating row when set
   bedrooms?:    number;
   beds?:        number;
   baths?:       number;
@@ -99,8 +99,8 @@ const title = Astro.props.title ?? t('carousel.title');
               <span class="card-dot"></span>
             </div>
             <!-- Coming-soon badge -->
-            {p.openingDate && (
-              <span class="coming-soon-badge">{t('carousel.opening')} {p.openingDate}</span>
+            {p.openingSoon && (
+              <span class="coming-soon-badge">{t('carousel.opening')}</span>
             )}
           </a>
 
@@ -110,9 +110,9 @@ const title = Astro.props.title ?? t('carousel.title');
               <p class="prop-name">{p.title}</p>
             </a>
 
-            {p.openingDate ? (
+            {p.openingSoon ? (
               <div class="prop-notify-row">
-                <span class="opening-label">{t('carousel.opening')} {p.openingDate}</span>
+                <span class="opening-label">{t('carousel.opening')}</span>
                 <a
                   href={`mailto:hello@ramalhoapartments.com?subject=${encodeURIComponent("Notify me – " + p.title)}&body=${encodeURIComponent("Hi,\n\nPlease notify me when " + p.title + " opens for bookings.\n\nName:\nEmail:\n\nThanks!")}`}
                   class="btn btn-outline prop-notify-btn"

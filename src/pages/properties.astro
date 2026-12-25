@@ -30,7 +30,6 @@ const properties = [
     heroAlt:     imageAlt[locale].amorim[0],
     heroImage:   amorimHero as ImageMetadata | string,
     openingSoon: true,
-    openingDate: "October 2026",
   },
   {
     ...pd.duplex,
@@ -38,7 +37,6 @@ const properties = [
     heroAlt:     imageAlt[locale].duplex[0],
     heroImage:   duplexHero as ImageMetadata | string,
     openingSoon: true,
-    openingDate: "October 2026",
   },
 ];
 
@@ -114,7 +112,7 @@ const properties = [
                         <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                           <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                         </svg>
-                        {t('properties.opening')} {'openingDate' in p ? p.openingDate : ''}
+                        {t('properties.opening')}
                       </div>
                       <div class="property-cta-buttons">
                         <a href={`/${p.slug}/`} class="btn btn-dark">
@@ -133,13 +131,10 @@ const properties = [
                     </div>
                   ) : (
                     <>
-                      {'price' in p && p.price && (
-                        <div class="property-price-block">
-                          <span class="property-price-from">{t('properties.from')} </span><span class="property-price">{p.price}</span>
-                          <span class="property-price-unit"> {t('properties.per_night')}</span>
-                          {'priceNote' in p && p.priceNote && <p class="property-price-note">{p.priceNote}</p>}
-                        </div>
-                      )}
+                      <div class="property-price-block">
+                        <span class="property-price">{t('property.check_rates')}</span>
+                        {'priceNote' in p && p.priceNote && <p class="property-price-note">{p.priceNote} · RRAL 2881</p>}
+                      </div>
                       <div class="property-cta-buttons">
                         <a href={`/${p.slug}/`} class="btn btn-dark">
                           {t('properties.view')}

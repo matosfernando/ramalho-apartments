@@ -6,7 +6,7 @@
  * reader user nothing and gives image search nothing to index.
  *
  * IMPORTANT — the Amorim and Duplex images are architectural renders, not
- * photographs. Those units open in October 2026 and are not yet furnished. The
+ * photographs. Those units are coming soon. The
  * alt text says so explicitly: describing a computer-generated image as a room
  * photo is misleading to anyone who cannot see it, and to a guest deciding
  * whether to book. See SEO-AUDIT.md for the matching recommendation to label

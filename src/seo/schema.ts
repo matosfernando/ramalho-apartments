@@ -5,10 +5,8 @@
  * pile of disconnected islands — that is what lets a search engine understand
  * "this page is about that apartment, which belongs to this business".
  *
- * Deliberately NOT emitted: aggregateRating. The site shows a 9.3 sourced from
- * Booking.com. Marking a rating we transcribed onto our own LodgingBusiness is
- * self-serving review markup under Google's structured data policy and risks a
- * manual action. It stays visible text.
+ * Deliberately NOT emitted: aggregateRating. The site describes the homes as
+ * highly rated by guests without a numeric score, so no rating markup is used.
  */
 import { SITE_URL, BUSINESS } from './business';
 import { ROUTES, type Locale, type RouteKey } from './routes';
@@ -160,6 +158,7 @@ export function apartmentNode(input: ApartmentInput): Node {
         name: a.name,
         value: true,
       })),
+    identifier: f.licence ? { '@type': 'PropertyValue', name: 'Licence', value: f.licence } : undefined,
     containedInPlace: { '@id': ORG_ID },
     // numberOfRooms, floorSize, petsAllowed, smokingAllowed, checkinTime and
     // checkoutTime are still omitted — see property-facts.ts PENDING.
@@ -171,7 +170,7 @@ export function offerNode(slug: PropertySlug): Node {
 
   if (f.preOrder) {
     // Indexable now, but nothing here implies it can be booked today. The page
-    // itself says "Opening October 2026" and offers only a notify CTA, so the
+    // itself says "Coming soon" and offers only a notify CTA, so the
     // markup and the visible content agree. No price is asserted: none is published.
     return compact({
       '@type': 'Offer',
@@ -179,7 +178,6 @@ export function offerNode(slug: PropertySlug): Node {
       itemOffered: { '@id': apartmentId(slug) },
       priceCurrency: 'EUR',
       availability: 'https://schema.org/PreOrder',
-      availabilityStarts: f.availabilityStarts,
       seller: { '@id': ORG_ID },
     });
   }
@@ -189,24 +187,7 @@ export function offerNode(slug: PropertySlug): Node {
     '@id': offerId(slug),
     itemOffered: { '@id': apartmentId(slug) },
     priceCurrency: 'EUR',
-    price: f.price !== undefined ? String(f.price) : undefined,
     availability: 'https://schema.org/InStock',
-    priceSpecification:
-      f.price === undefined
-        ? undefined
-        : compact({
-            '@type': 'UnitPriceSpecification',
-            price: f.price,
-            priceCurrency: 'EUR',
-            unitCode: 'DAY',
-            referenceQuantity: f.minimumNights
-              ? {
-                  '@type': 'QuantitativeValue',
-                  value: f.minimumNights,
-                  unitCode: 'DAY',
-                }
-              : undefined,
-          }),
     seller: { '@id': ORG_ID },
   });
 }
