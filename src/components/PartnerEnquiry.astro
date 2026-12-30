@@ -44,9 +44,6 @@ const L = pt ? {
   <div class="page-wrap" style="padding-block: 3rem 2.5rem;">
     <h1 style="margin-bottom:0.5rem;">{L.h1}</h1>
     <p style="font-size:1rem; max-width:560px;">{L.intro}</p>
-    <p id="campaign-ref" hidden style="font-size:0.8rem; color:var(--clr-text-2); margin-top:0.75rem;">
-      {L.ref}: <strong id="campaign-ref-value"></strong>
-    </p>
   </div>
 </section>
 
@@ -104,10 +101,8 @@ const L = pt ? {
   const params = new URLSearchParams(window.location.search);
   const campaign = [params.get('utm_campaign'), params.get('utm_source'), params.get('utm_medium')]
     .filter(Boolean).join(' · ');
-  if (campaign) {
-    document.getElementById('campaign-ref').hidden = false;
-    document.getElementById('campaign-ref-value').textContent = campaign;
-  }
+  // Campaign reference is intentionally NOT shown on the page; it is only
+  // included in the composed email/WhatsApp enquiry.
 
   const form = document.getElementById('partner-form');
   const compose = () => {
