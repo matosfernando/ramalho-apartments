@@ -27,6 +27,8 @@ export default defineConfig({
   integrations: [
     mdx(),
     sitemap({
+      // Partner enquiry pages are noindex and reached via QR/link only.
+      filter: (page) => !page.includes('/partner-enquiry/') && !page.includes('/pedido-parceiro/'),
       i18n: {
         defaultLocale: 'en',
         // Must match the hreflang codes emitted by src/components/SEO.astro,

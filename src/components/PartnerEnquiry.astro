@@ -1,0 +1,146 @@
+---
+/**
+ * Partner enquiry form (EN /partner-enquiry, PT /pt/pedido-parceiro).
+ *
+ * Static site, no backend: the form composes the enquiry and hands it to the
+ * partner's own email app or WhatsApp, addressed to hello@ / +351 911 031 847.
+ * Nothing is stored on the site.
+ *
+ * Campaign tracking: each campaign's QR/link points here with utm parameters
+ * (utm_source / utm_medium / utm_campaign). They are read from the URL, shown
+ * as the campaign reference, and included in the composed enquiry, so every
+ * campaign can have its own QR code while pointing at this same form.
+ */
+import AvailabilityCalendar from './AvailabilityCalendar.astro';
+
+interface Props { locale: string }
+const { locale } = Astro.props as Props;
+const pt = locale === 'pt';
+
+const L = pt ? {
+  h1: 'Pedido de parceiro',
+  intro: 'Para agências e parceiros de viagem. Consulte a disponibilidade do Ramalho e envie o seu pedido — respondemos diretamente, sem intermediários.',
+  agency: 'Agência / empresa', contact: 'Nome de contacto', email: 'Email', phone: 'Telefone / WhatsApp',
+  checkin: 'Check-in', checkout: 'Check-out', guests: 'Hóspedes', property: 'Apartamento',
+  message: 'Mensagem', messagePh: 'Datas alternativas, pedidos especiais, condições pretendidas…',
+  sendEmail: 'Enviar por email', sendWa: 'Enviar por WhatsApp',
+  note: 'Ao enviar, abre-se a sua aplicação de email ou o WhatsApp com o pedido já preenchido. Não guardamos dados neste site.',
+  ref: 'Referência da campanha', required: 'Preencha agência, contacto e email, por favor.',
+  subject: 'Pedido de parceiro — Ramalho Apartments',
+} : {
+  h1: 'Partner enquiry',
+  intro: 'For travel agencies and partners. Check Ramalho availability and send your enquiry — we reply directly, no intermediaries.',
+  agency: 'Agency / company', contact: 'Contact name', email: 'Email', phone: 'Phone / WhatsApp',
+  checkin: 'Check-in', checkout: 'Check-out', guests: 'Guests', property: 'Apartment',
+  message: 'Message', messagePh: 'Alternative dates, special requests, terms you are looking for…',
+  sendEmail: 'Send by email', sendWa: 'Send by WhatsApp',
+  note: 'Sending opens your email app or WhatsApp with the enquiry pre-filled. We store no data on this site.',
+  ref: 'Campaign reference', required: 'Please fill in agency, contact name and email.',
+  subject: 'Partner enquiry — Ramalho Apartments',
+};
+---
+
+<section style="background: var(--clr-bg-subtle); border-bottom: 1px solid var(--clr-border-light);">
+  <div class="page-wrap" style="padding-block: 3rem 2.5rem;">
+    <h1 style="margin-bottom:0.5rem;">{L.h1}</h1>
+    <p style="font-size:1rem; max-width:560px;">{L.intro}</p>
+    <p id="campaign-ref" hidden style="font-size:0.8rem; color:var(--clr-text-2); margin-top:0.75rem;">
+      {L.ref}: <strong id="campaign-ref-value"></strong>
+    </p>
+  </div>
+</section>
+
+<section>
+  <div class="page-wrap" style="padding-block: 2.5rem; max-width: 720px;">
+    <AvailabilityCalendar slug="ramalho" {locale} />
+
+    <form id="partner-form" novalidate style="margin-top:2.5rem;">
+      <div class="pf-grid">
+        <label>{L.agency} *<input name="agency" required autocomplete="organization" /></label>
+        <label>{L.contact} *<input name="contact" required autocomplete="name" /></label>
+        <label>{L.email} *<input name="email" type="email" required autocomplete="email" /></label>
+        <label>{L.phone}<input name="phone" type="tel" autocomplete="tel" /></label>
+        <label>{L.checkin}<input name="checkin" type="date" /></label>
+        <label>{L.checkout}<input name="checkout" type="date" /></label>
+        <label>{L.guests}
+          <select name="guests">
+            {[1,2,3,4,5,6].map((n) => <option value={n} selected={n === 2}>{n}</option>)}
+          </select>
+        </label>
+        <label>{L.property}
+          <select name="property">
+            <option value="Ramalho T3">Ramalho T3</option>
+          </select>
+        </label>
+      </div>
+      <label style="display:block; margin-top:1rem;">{L.message}
+        <textarea name="message" rows="4" placeholder={L.messagePh}></textarea>
+      </label>
+      <p id="pf-error" hidden role="alert" style="color:#c2185b; font-size:0.875rem; margin-top:0.75rem;">{L.required}</p>
+      <div style="display:flex; flex-wrap:wrap; gap:0.75rem; margin-top:1.25rem;">
+        <button type="button" id="pf-email" class="btn btn-dark btn-lg">{L.sendEmail}</button>
+        <button type="button" id="pf-wa" class="btn btn-whatsapp btn-lg">{L.sendWa}</button>
+      </div>
+      <p style="font-size:0.8rem; color:var(--clr-text-2); margin-top:1rem;">{L.note}</p>
+    </form>
+  </div>
+</section>
+
+<style>
+  .pf-grid { display:grid; grid-template-columns:1fr; gap:1rem; }
+  @media (min-width:620px) { .pf-grid { grid-template-columns:1fr 1fr; } }
+  #partner-form label { display:block; font-size:0.85rem; font-weight:600; color:var(--clr-text); }
+  #partner-form input, #partner-form select, #partner-form textarea {
+    display:block; width:100%; margin-top:0.35rem; padding:0.65rem 0.75rem;
+    font:inherit; font-weight:400; color:var(--clr-text);
+    background:var(--clr-bg); border:1px solid var(--clr-border); border-radius:8px;
+  }
+  #partner-form input:focus, #partner-form select:focus, #partner-form textarea:focus {
+    outline:2px solid var(--clr-heart); outline-offset:1px;
+  }
+</style>
+
+<script define:vars={{ subject: L.subject, refLabel: L.ref }}>
+  const params = new URLSearchParams(window.location.search);
+  const campaign = [params.get('utm_campaign'), params.get('utm_source'), params.get('utm_medium')]
+    .filter(Boolean).join(' · ');
+  if (campaign) {
+    document.getElementById('campaign-ref').hidden = false;
+    document.getElementById('campaign-ref-value').textContent = campaign;
+  }
+
+  const form = document.getElementById('partner-form');
+  const compose = () => {
+    const f = new FormData(form);
+    const get = (k) => (f.get(k) || '').toString().trim();
+    if (!get('agency') || !get('contact') || !get('email')) {
+      document.getElementById('pf-error').hidden = false;
+      return null;
+    }
+    document.getElementById('pf-error').hidden = true;
+    const lines = [
+      subject, '',
+      `Agency / company: ${get('agency')}`,
+      `Contact: ${get('contact')}`,
+      `Email: ${get('email')}`,
+      get('phone') && `Phone / WhatsApp: ${get('phone')}`,
+      `Apartment: ${get('property')}`,
+      get('checkin') && `Check-in: ${get('checkin')}`,
+      get('checkout') && `Check-out: ${get('checkout')}`,
+      `Guests: ${get('guests')}`,
+      get('message') && `\n${get('message')}`,
+      campaign && `\n${refLabel}: ${campaign}`,
+    ].filter(Boolean);
+    return lines.join('\n');
+  };
+
+  document.getElementById('pf-email').addEventListener('click', () => {
+    const body = compose(); if (!body) return;
+    window.location.href = 'mailto:hello@ramalhoapartments.com'
+      + `?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  });
+  document.getElementById('pf-wa').addEventListener('click', () => {
+    const body = compose(); if (!body) return;
+    window.open(`https://wa.me/351911031847?text=${encodeURIComponent(body)}`, '_blank', 'noopener');
+  });
+</script>

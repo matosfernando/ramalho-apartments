@@ -21,6 +21,8 @@ interface Props {
   breadcrumbName?: string;
   /** @id of the thing this page is primarily about. */
   schemaAbout?: string;
+  /** Keep the page out of search indexes (e.g. partner enquiry). */
+  noindex?: boolean;
 }
 
 const {
@@ -32,6 +34,7 @@ const {
   schema = [],
   breadcrumbName,
   schemaAbout,
+  noindex = false,
 } = Astro.props as Props;
 
 const t = useTranslations(locale);
@@ -106,6 +109,7 @@ const graph = [
     ogImage={resolvedOgImage}
     ogImageAlt={resolvedOgAlt}
     schema={graph}
+    {noindex}
   />
   <!-- Self-hosted Inter. Preloaded because body text cannot paint without it. -->
   <Font cssVariable="--font-inter" preload />
