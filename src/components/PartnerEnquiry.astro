@@ -2,9 +2,9 @@
 /**
  * Partner enquiry form (EN /partner-enquiry, PT /pt/pedido-parceiro).
  *
- * Static site, no backend: the form composes the enquiry and hands it to the
- * partner's own email app, addressed to hello@ramalhoapartments.com.
- * Nothing is stored on the site.
+ * Webform: POSTs to /api/partner-enquiry on the VPS (same domain).
+ * Submission stored in SQLite; notification to hello@ and confirmation
+ * to the partner are sent via Infomaniak. Spec: partner-webform-spec-2027-01-01.
  *
  * Campaign tracking: each campaign's QR/link points here with utm parameters
  * (utm_source / utm_medium / utm_campaign). They are read from the URL, shown
@@ -23,8 +23,13 @@ const L = pt ? {
   agency: 'Agência / empresa', contact: 'Nome de contacto', email: 'Email', phone: 'Telefone / WhatsApp',
   checkin: 'Check-in', checkout: 'Check-out', guests: 'Hóspedes', property: 'Apartamento',
   message: 'Mensagem', messagePh: 'Datas alternativas, pedidos especiais, condições pretendidas…',
-  sendEmail: 'Enviar por email',
-  note: 'Ao enviar, abre-se a sua aplicação de email com o pedido já preenchido. Não guardamos dados neste site.',
+  sendEmail: 'Enviar pedido',
+  note: 'Os dados são usados apenas para responder ao pedido (RA&FM Investimentos, Lda), guardados por 24 meses. Direitos: hello@ramalhoapartments.com.',
+  consent: 'Quero receber atualizações ocasionais para parceiros (disponibilidade, novos apartamentos, condições).',
+  sending: 'A enviar…', successH: 'Pedido recebido',
+  success: 'Obrigado. Enviámos um email de confirmação para {email} — verifique também o spam. Respondemos no prazo de 3 horas (08:00–22:00, hora dos Açores).',
+  reference: 'Referência',
+  failed: 'Não foi possível enviar. Tente novamente ou escreva para hello@ramalhoapartments.com.',
   ref: 'Referência da campanha', required: 'Preencha agência, contacto e email, por favor.',
   subject: 'Pedido de parceiro — Ramalho Apartments',
 } : {
@@ -33,8 +38,13 @@ const L = pt ? {
   agency: 'Agency / company', contact: 'Contact name', email: 'Email', phone: 'Phone / WhatsApp',
   checkin: 'Check-in', checkout: 'Check-out', guests: 'Guests', property: 'Apartment',
   message: 'Message', messagePh: 'Alternative dates, special requests, terms you are looking for…',
-  sendEmail: 'Send by email',
-  note: 'Sending opens your email app with the enquiry pre-filled. We store no data on this site.',
+  sendEmail: 'Send enquiry',
+  note: 'Your data is used only to reply to this enquiry (RA&FM Investimentos, Lda), kept for 24 months. Rights: hello@ramalhoapartments.com.',
+  consent: 'I would like to receive occasional partner updates (availability, new apartments, partner terms).',
+  sending: 'Sending…', successH: 'Enquiry received',
+  success: 'Thank you. We sent a confirmation email to {email} — please check spam too. We reply within 3 hours (08:00–22:00 Azores time).',
+  reference: 'Reference',
+  failed: 'Sending failed. Please try again or email hello@ramalhoapartments.com.',
   ref: 'Campaign reference', required: 'Please fill in agency, contact name and email.',
   subject: 'Partner enquiry — Ramalho Apartments',
 };
@@ -73,12 +83,22 @@ const L = pt ? {
       <label style="display:block; margin-top:1rem;">{L.message}
         <textarea name="message" rows="4" placeholder={L.messagePh}></textarea>
       </label>
+      <label style="position:absolute;left:-9999px;" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
+      <label style="display:flex;gap:0.5rem;align-items:flex-start;margin-top:1rem;font-weight:400;">
+        <input name="consent_marketing" type="checkbox" style="width:auto;margin-top:0.2rem;" />
+        <span>{L.consent}</span>
+      </label>
       <p id="pf-error" hidden role="alert" style="color:#c2185b; font-size:0.875rem; margin-top:0.75rem;">{L.required}</p>
       <div style="display:flex; flex-wrap:wrap; gap:0.75rem; margin-top:1.25rem;">
         <button type="button" id="pf-email" class="btn btn-dark btn-lg">{L.sendEmail}</button>
       </div>
       <p style="font-size:0.8rem; color:var(--clr-text-2); margin-top:1rem;">{L.note}</p>
     </form>
+    <div id="pf-success" hidden style="margin-top:2.5rem;">
+      <h2>{L.successH}</h2>
+      <p id="pf-success-text"></p>
+      <p><strong>{L.reference}: <span id="pf-reference"></span></strong></p>
+    </div>
   </div>
 </section>
 
@@ -96,41 +116,45 @@ const L = pt ? {
   }
 </style>
 
-<script define:vars={{ subject: L.subject, refLabel: L.ref }}>
+<script define:vars={{ locale, requiredMsg: L.required, sendingMsg: L.sending, sendMsg: L.sendEmail, successMsg: L.success, failedMsg: L.failed }}>
   const params = new URLSearchParams(window.location.search);
-  const campaign = [params.get('utm_campaign'), params.get('utm_source'), params.get('utm_medium')]
-    .filter(Boolean).join(' · ');
-  // Campaign reference is intentionally NOT shown on the page; it is only
-  // included in the composed email enquiry.
-
+  const loadedAt = Date.now();
+  const idem = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random());
   const form = document.getElementById('partner-form');
-  const compose = () => {
+  const btn = document.getElementById('pf-email');
+  const err = document.getElementById('pf-error');
+  btn.addEventListener('click', async () => {
     const f = new FormData(form);
     const get = (k) => (f.get(k) || '').toString().trim();
     if (!get('agency') || !get('contact') || !get('email')) {
-      document.getElementById('pf-error').hidden = false;
-      return null;
+      err.textContent = requiredMsg; err.hidden = false; return;
     }
-    document.getElementById('pf-error').hidden = true;
-    const lines = [
-      subject, '',
-      `Agency / company: ${get('agency')}`,
-      `Contact: ${get('contact')}`,
-      `Email: ${get('email')}`,
-      get('phone') && `Phone / WhatsApp: ${get('phone')}`,
-      `Apartment: ${get('property')}`,
-      get('checkin') && `Check-in: ${get('checkin')}`,
-      get('checkout') && `Check-out: ${get('checkout')}`,
-      `Guests: ${get('guests')}`,
-      get('message') && `\n${get('message')}`,
-      campaign && `\n${refLabel}: ${campaign}`,
-    ].filter(Boolean);
-    return lines.join('\n');
-  };
-
-  document.getElementById('pf-email').addEventListener('click', () => {
-    const body = compose(); if (!body) return;
-    window.location.href = 'mailto:hello@ramalhoapartments.com'
-      + `?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    err.hidden = true; btn.disabled = true; btn.textContent = sendingMsg;
+    try {
+      const res = await fetch('/api/partner-enquiry', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          agency: get('agency'), contact: get('contact'), email: get('email'),
+          phone: get('phone'), checkin: get('checkin'), checkout: get('checkout'),
+          guests: Number(get('guests') || 2), apartment: get('property'),
+          message: get('message'), website: get('website'),
+          consent_marketing: !!f.get('consent_marketing'),
+          locale, form_loaded_at: loadedAt, idempotency_key: idem,
+          utm_source: params.get('utm_source') || '',
+          utm_medium: params.get('utm_medium') || '',
+          utm_campaign: params.get('utm_campaign') || '',
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) throw new Error(data.error || res.status);
+      form.hidden = true;
+      document.getElementById('pf-success-text').textContent =
+        successMsg.replace('{email}', get('email'));
+      document.getElementById('pf-reference').textContent = data.reference || '';
+      document.getElementById('pf-success').hidden = false;
+    } catch (e) {
+      err.textContent = failedMsg; err.hidden = false;
+      btn.disabled = false; btn.textContent = sendMsg;
+    }
   });
 </script>
