@@ -3,7 +3,7 @@
  * Partner enquiry form (EN /partner-enquiry, PT /pt/pedido-parceiro).
  *
  * Static site, no backend: the form composes the enquiry and hands it to the
- * partner's own email app or WhatsApp, addressed to hello@ / +351 911 031 847.
+ * partner's own email app, addressed to hello@ramalhoapartments.com.
  * Nothing is stored on the site.
  *
  * Campaign tracking: each campaign's QR/link points here with utm parameters
@@ -23,8 +23,8 @@ const L = pt ? {
   agency: 'Agência / empresa', contact: 'Nome de contacto', email: 'Email', phone: 'Telefone / WhatsApp',
   checkin: 'Check-in', checkout: 'Check-out', guests: 'Hóspedes', property: 'Apartamento',
   message: 'Mensagem', messagePh: 'Datas alternativas, pedidos especiais, condições pretendidas…',
-  sendEmail: 'Enviar por email', sendWa: 'Enviar por WhatsApp',
-  note: 'Ao enviar, abre-se a sua aplicação de email ou o WhatsApp com o pedido já preenchido. Não guardamos dados neste site.',
+  sendEmail: 'Enviar por email',
+  note: 'Ao enviar, abre-se a sua aplicação de email com o pedido já preenchido. Não guardamos dados neste site.',
   ref: 'Referência da campanha', required: 'Preencha agência, contacto e email, por favor.',
   subject: 'Pedido de parceiro — Ramalho Apartments',
 } : {
@@ -33,8 +33,8 @@ const L = pt ? {
   agency: 'Agency / company', contact: 'Contact name', email: 'Email', phone: 'Phone / WhatsApp',
   checkin: 'Check-in', checkout: 'Check-out', guests: 'Guests', property: 'Apartment',
   message: 'Message', messagePh: 'Alternative dates, special requests, terms you are looking for…',
-  sendEmail: 'Send by email', sendWa: 'Send by WhatsApp',
-  note: 'Sending opens your email app or WhatsApp with the enquiry pre-filled. We store no data on this site.',
+  sendEmail: 'Send by email',
+  note: 'Sending opens your email app with the enquiry pre-filled. We store no data on this site.',
   ref: 'Campaign reference', required: 'Please fill in agency, contact name and email.',
   subject: 'Partner enquiry — Ramalho Apartments',
 };
@@ -76,7 +76,6 @@ const L = pt ? {
       <p id="pf-error" hidden role="alert" style="color:#c2185b; font-size:0.875rem; margin-top:0.75rem;">{L.required}</p>
       <div style="display:flex; flex-wrap:wrap; gap:0.75rem; margin-top:1.25rem;">
         <button type="button" id="pf-email" class="btn btn-dark btn-lg">{L.sendEmail}</button>
-        <button type="button" id="pf-wa" class="btn btn-whatsapp btn-lg">{L.sendWa}</button>
       </div>
       <p style="font-size:0.8rem; color:var(--clr-text-2); margin-top:1rem;">{L.note}</p>
     </form>
@@ -102,7 +101,7 @@ const L = pt ? {
   const campaign = [params.get('utm_campaign'), params.get('utm_source'), params.get('utm_medium')]
     .filter(Boolean).join(' · ');
   // Campaign reference is intentionally NOT shown on the page; it is only
-  // included in the composed email/WhatsApp enquiry.
+  // included in the composed email enquiry.
 
   const form = document.getElementById('partner-form');
   const compose = () => {
@@ -133,9 +132,5 @@ const L = pt ? {
     const body = compose(); if (!body) return;
     window.location.href = 'mailto:hello@ramalhoapartments.com'
       + `?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  });
-  document.getElementById('pf-wa').addEventListener('click', () => {
-    const body = compose(); if (!body) return;
-    window.open(`https://wa.me/351911031847?text=${encodeURIComponent(body)}`, '_blank', 'noopener');
   });
 </script>
