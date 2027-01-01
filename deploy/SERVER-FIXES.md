@@ -447,3 +447,7 @@ sed -i '/claude-code-session-20260809/d' ~/.ssh/authorized_keys
 - Long-lived caching headers for `/_astro/*` would be a real performance win:
   those filenames contain a content hash, so they can safely be cached forever.
   Not done — it is a behaviour change that was not in scope.
+
+## Cache headers (01/01/2027)
+Caddyfile: HTML Cache-Control no-cache; /_astro/* public immutable 1y.
+Reason: stale cached partner HTML after deploys referenced replaced CSS hash -> header rendered light/unstyled vs main page. Backup Caddyfile.bak-20270101-cache.
