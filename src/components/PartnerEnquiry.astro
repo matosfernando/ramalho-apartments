@@ -18,6 +18,7 @@ const { locale } = Astro.props as Props;
 const pt = locale === 'pt';
 
 const L = pt ? {
+  eyebrow: 'Parceiros', formH: 'Enviar pedido',
   h1: 'Pedido de parceiro',
   intro: 'Para agências e parceiros de viagem. Consulte a disponibilidade do Ramalho e envie o seu pedido — respondemos diretamente, sem intermediários.',
   agency: 'Agência / empresa', contact: 'Nome de contacto', email: 'Email', phone: 'Telefone / WhatsApp',
@@ -33,6 +34,7 @@ const L = pt ? {
   ref: 'Referência da campanha', required: 'Preencha agência, contacto e email, por favor.',
   subject: 'Pedido de parceiro — Ramalho Apartments',
 } : {
+  eyebrow: 'Partners', formH: 'Send enquiry',
   h1: 'Partner enquiry',
   intro: 'For travel agencies and partners. Check Ramalho availability and send your enquiry — we reply directly, no intermediaries.',
   agency: 'Agency / company', contact: 'Contact name', email: 'Email', phone: 'Phone / WhatsApp',
@@ -51,69 +53,89 @@ const L = pt ? {
 ---
 
 <section style="background: var(--clr-bg-subtle); border-bottom: 1px solid var(--clr-border-light);">
-  <div class="page-wrap" style="padding-block: 3rem 2.5rem;">
-    <h1 style="margin-bottom:0.5rem;">{L.h1}</h1>
-    <p style="font-size:1rem; max-width:560px;">{L.intro}</p>
+  <div class="page-wrap" style="padding-block: 3.5rem 3rem;">
+    <p style="font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:var(--clr-text-2); margin-bottom:0.75rem;">{L.eyebrow}</p>
+    <h1 style="max-width:560px; margin-bottom:1rem;">{L.h1}</h1>
+    <p style="font-size:1rem; max-width:540px; line-height:1.7;">{L.intro}</p>
   </div>
 </section>
 
 <section>
-  <div class="page-wrap" style="padding-block: 2.5rem; max-width: 720px;">
-    <AvailabilityCalendar slug="ramalho" {locale} />
+  <div class="page-wrap" style="padding-block: 3.5rem;">
+    <div class="pf-layout">
+      <div class="pf-calendar">
+        <AvailabilityCalendar slug="ramalho" {locale} />
+      </div>
 
-    <form id="partner-form" novalidate style="margin-top:2.5rem;">
-      <div class="pf-grid">
-        <label>{L.agency} *<input name="agency" required autocomplete="organization" /></label>
-        <label>{L.contact} *<input name="contact" required autocomplete="name" /></label>
-        <label>{L.email} *<input name="email" type="email" required autocomplete="email" /></label>
-        <label>{L.phone}<input name="phone" type="tel" autocomplete="tel" /></label>
-        <label>{L.checkin}<input name="checkin" type="date" /></label>
-        <label>{L.checkout}<input name="checkout" type="date" /></label>
-        <label>{L.guests}
-          <select name="guests">
-            {[1,2,3,4,5,6].map((n) => <option value={n} selected={n === 2}>{n}</option>)}
-          </select>
-        </label>
-        <label>{L.property}
-          <select name="property">
-            <option value="Ramalho T3">Ramalho T3</option>
-          </select>
-        </label>
+      <div class="booking-card pf-card">
+        <h2 style="font-size:1.3rem; margin-bottom:1.5rem;">{L.formH}</h2>
+        <form id="partner-form" novalidate>
+          <div class="pf-grid">
+            <label>{L.agency} *<input name="agency" required autocomplete="organization" /></label>
+            <label>{L.contact} *<input name="contact" required autocomplete="name" /></label>
+            <label>{L.email} *<input name="email" type="email" required autocomplete="email" /></label>
+            <label>{L.phone}<input name="phone" type="tel" autocomplete="tel" /></label>
+            <label>{L.checkin}<input name="checkin" type="date" /></label>
+            <label>{L.checkout}<input name="checkout" type="date" /></label>
+            <label>{L.guests}
+              <select name="guests">
+                {[1,2,3,4,5,6].map((n) => <option value={n} selected={n === 2}>{n}</option>)}
+              </select>
+            </label>
+            <label>{L.property}
+              <select name="property">
+                <option value="Ramalho T3">Ramalho T3</option>
+              </select>
+            </label>
+          </div>
+          <label class="pf-message">{L.message}
+            <textarea name="message" rows="4" placeholder={L.messagePh}></textarea>
+          </label>
+          <label class="pf-honeypot" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
+          <label class="pf-consent">
+            <input name="consent_marketing" type="checkbox" />
+            <span>{L.consent}</span>
+          </label>
+          <p id="pf-error" hidden role="alert" class="pf-error">{L.required}</p>
+          <button type="button" id="pf-email" class="btn btn-dark btn-lg pf-submit">{L.sendEmail}</button>
+          <p class="pf-note">{L.note}</p>
+        </form>
+        <div id="pf-success" hidden>
+          <h2 style="font-size:1.3rem; margin-bottom:0.75rem;">{L.successH}</h2>
+          <p id="pf-success-text" style="font-size:0.875rem; line-height:1.7;"></p>
+          <p style="margin-top:1rem;"><strong>{L.reference}: <span id="pf-reference"></span></strong></p>
+        </div>
       </div>
-      <label style="display:block; margin-top:1rem;">{L.message}
-        <textarea name="message" rows="4" placeholder={L.messagePh}></textarea>
-      </label>
-      <label style="position:absolute;left:-9999px;" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
-      <label style="display:flex;gap:0.5rem;align-items:flex-start;margin-top:1rem;font-weight:400;">
-        <input name="consent_marketing" type="checkbox" style="width:auto;margin-top:0.2rem;" />
-        <span>{L.consent}</span>
-      </label>
-      <p id="pf-error" hidden role="alert" style="color:#c2185b; font-size:0.875rem; margin-top:0.75rem;">{L.required}</p>
-      <div style="display:flex; flex-wrap:wrap; gap:0.75rem; margin-top:1.25rem;">
-        <button type="button" id="pf-email" class="btn btn-dark btn-lg">{L.sendEmail}</button>
-      </div>
-      <p style="font-size:0.8rem; color:var(--clr-text-2); margin-top:1rem;">{L.note}</p>
-    </form>
-    <div id="pf-success" hidden style="margin-top:2.5rem;">
-      <h2>{L.successH}</h2>
-      <p id="pf-success-text"></p>
-      <p><strong>{L.reference}: <span id="pf-reference"></span></strong></p>
     </div>
   </div>
 </section>
 
 <style>
+  /* Same page-wrap alignment, spacing and card treatment as the rest of
+     the site (About header, FAQ column, property booking-card). */
+  /* FAQ content column: 720px centred inside the page wrap. */
+  .pf-layout { display:grid; grid-template-columns:1fr; gap:2.5rem; max-width:720px; margin-inline:auto; }
+  .pf-calendar :global(.divider) { margin-top:0; }
   .pf-grid { display:grid; grid-template-columns:1fr; gap:1rem; }
   @media (min-width:620px) { .pf-grid { grid-template-columns:1fr 1fr; } }
   #partner-form label { display:block; font-size:0.85rem; font-weight:600; color:var(--clr-text); }
   #partner-form input, #partner-form select, #partner-form textarea {
     display:block; width:100%; margin-top:0.35rem; padding:0.65rem 0.75rem;
-    font:inherit; font-weight:400; color:var(--clr-text);
-    background:var(--clr-bg); border:1px solid var(--clr-border); border-radius:8px;
+    font:inherit; font-size:0.875rem; font-weight:400; color:var(--clr-text);
+    background:var(--clr-bg); border:1px solid var(--clr-border);
+    border-radius:var(--radius-btn);
   }
   #partner-form input:focus, #partner-form select:focus, #partner-form textarea:focus {
-    outline:2px solid var(--clr-heart); outline-offset:1px;
+    outline:2px solid var(--clr-text); outline-offset:1px; border-color:var(--clr-text);
   }
+  .pf-message { margin-top:1rem; }
+  .pf-honeypot { position:absolute; left:-9999px; }
+  #partner-form label.pf-consent { display:flex; gap:0.5rem; align-items:flex-start; margin-top:1rem; font-weight:400 !important; font-size:0.82rem !important; color:var(--clr-text-2) !important; line-height:1.6; }
+  .pf-consent input { width:auto !important; margin-top:0.2rem !important; flex-shrink:0; }
+  .pf-error { color:var(--clr-heart); font-size:0.875rem; margin-top:0.75rem; }
+  .pf-submit { width:100%; justify-content:center; margin-top:1.25rem; }
+  .pf-submit:disabled { opacity:0.6; cursor:default; transform:none; }
+  .pf-note { font-size:0.8rem; color:var(--clr-text-2); line-height:1.6; margin-top:1rem; }
 </style>
 
 <script define:vars={{ locale, requiredMsg: L.required, sendingMsg: L.sending, sendMsg: L.sendEmail, successMsg: L.success, failedMsg: L.failed }}>

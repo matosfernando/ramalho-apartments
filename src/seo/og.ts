@@ -67,6 +67,13 @@ export const OG: Record<RouteKey, OgEntry> = {
       pt: 'Cozinha com mesa para seis pessoas no apartamento Ramalho, Ponta Delgada',
     },
   },
+  partner: {
+    image: '/og/ramalho.jpg',
+    alt: {
+      en: 'Living room with corner sofa and TV in the Ramalho three-bedroom apartment, Ponta Delgada',
+      pt: 'Sala de estar com sofá de canto e televisão no apartamento Ramalho T3, Ponta Delgada',
+    },
+  },
   guide: {
     image: '/og/guide.jpg',
     alt: {

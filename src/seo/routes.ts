@@ -29,6 +29,9 @@ export const ROUTES = {
   about:      { en: '/about/',         pt: '/pt/about/' },
   faq:        { en: '/faq/',           pt: null },
   guide:      { en: '/guide/',         pt: null },
+  // Noindex partner form; registered so the language switcher maps
+  // /partner-enquiry/ <-> /pt/pedido-parceiro/ instead of falling back home.
+  partner:    { en: '/partner-enquiry/', pt: '/pt/pedido-parceiro/' },
 } as const satisfies Record<string, RouteDef>;
 
 export type RouteKey = keyof typeof ROUTES;

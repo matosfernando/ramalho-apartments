@@ -69,6 +69,7 @@ const crumbLabels: Record<RouteKey, string> = {
   duplex: t('footer.duplex_link'),
   faq: 'FAQ',
   guide: 'Local guide',
+  partner: locale === 'pt' ? 'Pedido de parceiro' : 'Partner enquiry',
 };
 
 const crumbs: Crumb[] = [{ name: t('nav.home'), path: routePath('home') }];
@@ -338,6 +339,14 @@ hamburger?.addEventListener('click', () => {
   if (open) mobileNav?.removeAttribute('inert');
   else mobileNav?.setAttribute('inert', '');
 });
+
+// Preserve the query string (e.g. campaign UTMs) across the language switch.
+if (window.location.search) {
+  document.querySelectorAll('.lang-switcher, .lang-switcher-mobile').forEach(link => {
+    const a = link as HTMLAnchorElement;
+    a.href = a.pathname + window.location.search;
+  });
+}
 
 // Active nav link
 const norm = (p: string) => (p.endsWith('/') ? p : p + '/');
